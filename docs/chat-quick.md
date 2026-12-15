@@ -1,5 +1,23 @@
 # CALの通常操作
 
+## TRP本番の更新（Sites v84以降）
+
+旅行の旅程・交通・予約はこの節で完結する。旧Mac専用CLI、ブラウザのスクリプト操作、旧Macの保存ログは使わない。下のMac手順よりこの節を優先する。
+
+1. [旅行一覧](https://github.com/USXUSX/Calendar/blob/chat-index/trip-index.json)でIDを確認し、古い場合は公式MCPの cal_list（kind=travel）で照合する。
+2. CAL・TRP・TPL公式MCPの cal_trip_get を同じidで通常と effective:true の2回取得する。正式版revisionと適用版tripRevisionが一致しなければ取り直す。適用版のrevisionは編集差分の版。
+3. 正式document全文を基に依頼分だけ変更する。適用版のrowsで対象の有効な差分を確認し、今回置き換える行のidだけを選ぶ。時刻・経路・地図・予約メモの空値も確認する。他の手編集は保持し、適用版全文を正式版へ転記しない。
+4. cal_trip_save の id、revision（正式版）、request_id（固有の英数字・ハイフン・下線16〜128文字）、document（下記）を指定する。解除不要なら空配列。旧形式では手編集が優先される。
+
+```json
+{"trip": {"id": "正式Trip全文をここに入れる"}, "overrideRevision": 3, "releaseOverrideIds": []}
+```
+
+5. 応答不明なら同じrequest_idで cal_request_status を確認し、再送は同一内容・同一IDのみ。競合時は両版を再取得し再判断する。保存結果のid・revision・overrideRevision・releasedを照合する。正式版と適用版を再取得し、対象の旅程と予約詳細が表示用データにも反映され、他の編集が保持されたことを確認して完了とする。開始時計があれば保存応答までを計測する。
+
+## 旧Mac版の手順（SitesのTRPには適用しない）
+
+
 Gitは手順と[旅行一覧](https://github.com/USXUSX/Calendar/blob/chat-index/trip-index.json)（path=trip-index.json、ref=chat-index）を取得するために使う。現在値・revision・未処理指示はMacの専用CLIから必要な範囲だけ取得する。通常操作のためにソース・TDS・Issue・手順全文を探索し直さない。
 
 ## 取得 → 判断 → 保存
